@@ -1,24 +1,44 @@
-function chunkText(text, size = 800, overlap = 150) {
-  const clean = text.replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
-  const chunks = [];
-  let start = 0;
- 
-  while (start < clean.length) {
-    let end = Math.min(start + size, clean.length);
- 
-    if (end < clean.length) {
-      const brk = Math.max(clean.lastIndexOf('\n', end), clean.lastIndexOf('. ', end));
-      if (brk > start + size * 0.5) end = brk + 1;
+const { RecursiveCharacterTextSplitter } = require(
+    "@langchain/textsplitters"
+);
+
+class chunkText{
+  async chunk(data) {
+    console.log("chunking stage.......")
+        const splitter = new RecursiveCharacterTextSplitter({
+            chunkSize: 1000,
+            chunkOverlap: 200,
+        });
+
+        const chunks = await splitter.splitDocuments(data);
+        const cleanChunks = chunks.map((doc) => {
+                const metadata = {};
+        
+                for (const [key, value] of Object.entries(doc.metadata ?? {})) {
+                    if (
+                        value === null ||
+                        typeof value === "string" ||
+                        typeof value === "number" ||
+                        typeof value === "boolean"
+                    ) {
+                        metadata[key] = value;
+                    } else if (Array.isArray(value)) {
+                        metadata[key] = JSON.stringify(value);
+                    } else {
+                        metadata[key] = JSON.stringify(value);
+                    }
+                }
+        
+                return {
+                    ...doc,
+                    metadata
+                };
+            });
+
+            console.log(cleanChunks)
+
+        return cleanChunks;
     }
- 
-    const chunk = clean.slice(start, end).trim();
-    if (chunk) chunks.push(chunk);
- 
-    if (end >= clean.length) break;
-    start = end - overlap;
-  }
-  return chunks;
 }
- 
-module.exports = { chunkText };
+module.exports = {chunkText};
  
