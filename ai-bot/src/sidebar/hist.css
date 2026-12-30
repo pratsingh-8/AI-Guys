@@ -1,0 +1,45 @@
+
+.chathist button {
+    width: 100%;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+
+    color: #aab5b0;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 400;
+
+    text-align: left;
+    cursor: pointer;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    transition: all 0.2s ease;
+}
+
+.chathist button:hover {
+    background: rgba(54, 230, 161, 0.09);
+    color: #36e6a1;
+}
+
+.chathist button:focus-visible {
+    outline: 1px solid #36e6a1;
+    outline-offset: -2px;
+}
+
+.chathist::-webkit-scrollbar {
+    width: 4px;
+}
+
+.chathist::-webkit-scrollbar-thumb {
+    background: #3b4842;
+    border-radius: 10px;
+}
+
+.chathist::-webkit-scrollbar-track {
+    background: transparent;
+}

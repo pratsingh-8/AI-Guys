@@ -48,6 +48,43 @@ button, textarea {
 /* ==============================
    SIDEBAR
 ============================== */
+.logout {
+    background: rgba(255, 255, 255, 0.04);
+    color: #ff5c6c;
+    border: 1px solid rgba(255, 92, 108, 0.3);
+
+    padding: 10px 22px;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    backdrop-filter: blur(10px);
+}
+
+.logout:hover {
+    background: rgba(255, 92, 108, 0.12);
+    border-color: #ff5c6c;
+    color: #ff7b89;
+
+    box-shadow: 0 0 15px rgba(255, 92, 108, 0.2);
+
+    transform: translateY(-2px);
+}
+
+.logout:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.logout:focus-visible {
+    outline: 2px solid #00d5c0;
+    outline-offset: 3px;
+}
 
 .sidebar {
   width: 255px;
@@ -776,6 +813,50 @@ button, textarea {
   background: #36a978;
 }
 
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-history-section {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.ai-res {
+    width: 100%;
+    max-width: 52rem;
+    margin: 20px auto;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+/* Applied only when conversation starts */
+.ai-res.active {
+    height: 60vh;
+    min-height: 300px;
+    max-height: 600px;
+    padding: 20px;
+    border-radius: 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+}
+
+.response {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.chat-history-section{
+  height:16rem;
+  overflow:auto;
+}
 /* ==============================
    RESPONSIVE
 ============================== */
@@ -848,6 +929,7 @@ button, textarea {
     font-size: 9px;
   }
 }
+
 
 @media (max-width: 380px) {
   .suggestion-grid {

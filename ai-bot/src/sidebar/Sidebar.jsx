@@ -1,7 +1,9 @@
 
 import React, { useRef, useState,useEffect} from "react";
+import {useNavigate} from "react-router-dom"
 import { useForm } from "react-hook-form";
 import "./sidebar.css";
+import Chathist from "./Chathist";
 
 const suggestions = [
   {
@@ -47,10 +49,22 @@ export default function Sidebar() {
       user: ""
     }
   });
-  console.log(flag)
+  const chatEndRef = useRef(null);
+  const navigate = useNavigate();
+//   useEffect(() => {
+//   chatEndRef.current?.scrollIntoView({
+//     behavior: "smooth",
+//     block: "end"
+//   });
+// }, [val, loading]);
+  
   const query = watch("user");
   const token = localStorage.getItem("Token");
   // Upload document
+  const logout = ()=>{
+    const an = localStorage.removeItem('Token')
+    return navigate('/login')
+  }
   const uploadFile = async (e) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
@@ -67,7 +81,7 @@ export default function Sidebar() {
       const response = await fetch(
         "http://localhost:1000/api/upload",
         {
-          method: "POST",
+          method: "PUT",
           headers: token
             ? { Authorization: `Bearer ${token}` }
             : {},
@@ -94,7 +108,6 @@ export default function Sidebar() {
     }
   };
 
-
   // Send message to backend
   const backend = async (data) => {
     console.log(data)
@@ -111,7 +124,22 @@ export default function Sidebar() {
 
       const token = localStorage.getItem("Token");
       console.log(token);
-      const response = await fetch(
+      let rs;
+      if(flag){
+        rs = await fetch(
+        `http://localhost:1000/api/rag/${chid}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify(data)
+        }
+      );
+      }
+      else{
+        rs = await fetch(
         `http://localhost:1000/api/test/${chid}`,
         {
           method: "POST",
@@ -122,10 +150,12 @@ export default function Sidebar() {
           body: JSON.stringify(data)
         }
       );
+      }
+      
 
-      const res = await response.json();
+      const res = await rs.json();
 
-      if (!response.ok) {
+      if (!rs.ok) {
         throw new Error(res.message || "Something went wrong");
       }
 
@@ -151,10 +181,10 @@ export default function Sidebar() {
     }
   };
 
-
   // New Chat
   const newChat = async () => {
     try{
+      setflag(false);
       const res = await fetch('http://localhost:1000/api/newchat',{
       method:"POST",
       headers:{
@@ -238,12 +268,13 @@ export default function Sidebar() {
             <span>◈</span> Chat
           </div>
 
-          <div className="sidebar-item">
+          {/* <div className="sidebar-item">
             <span>▤</span> My Documents
-          </div>
+          </div> */}
 
-          <div className="sidebar-item">
-            <span>◷</span> Chat History
+          <div className="chat-history-section">
+              <h4>Recent Chats</h4>
+              <Chathist setval={setval} setchid={setchid}/>
           </div>
 
         </div>
@@ -253,14 +284,13 @@ export default function Sidebar() {
 
           <div className="user-profile">
 
-            <div className="avatar">U</div>
+            <div className="avatar">DSD</div>
 
             <div>
-              <strong>My Workspace</strong>
-              <small>Free Plan</small>
+              <button className="logout" onClick={logout}>LOGOUT</button>
             </div>
 
-            <span className="profile-menu">···</span>
+            <span className="profile-menu"></span>
 
           </div>
 
@@ -271,7 +301,7 @@ export default function Sidebar() {
 
       {/* Main Content */}
 
-      <main className="main-content">
+       <main className="main-content">
 
         <header className="topbar">
 
@@ -285,7 +315,7 @@ export default function Sidebar() {
 
             <span>AI Engine Online</span>
 
-            <div className="top-avatar">U</div>
+            <div className="top-avatar">DSD</div>
 
           </div>
 
@@ -374,33 +404,26 @@ export default function Sidebar() {
 
 
           {/* Chat Messages */}
-
+        <div className={`ai-res ${val.length > 0 ? "active" : ""}`}>
           {val.length > 0 && (
-
             <div className="response">
 
               {val.map((item, index) => (
-
                 <div key={index}>
 
-                  {item.user && (
-
+                  {(item.user || item.role==="user") && (
                     <div className="user-message">
-                      <p>{item.user}</p>
+                      <p>{item.user || item.content}</p>
                     </div>
-
                   )}
 
-                  {item.AI && (
-
+                  {(item.AI||item.role === "assistant") && (
                     <div className="ai-message">
-                      <p>{item.AI}</p>
+                      <p>{item.AI || item.content}</p>
                     </div>
-
                   )}
 
                 </div>
-
               ))}
 
               {loading && (
@@ -409,9 +432,11 @@ export default function Sidebar() {
                 </div>
               )}
 
-            </div>
+              <div ref={chatEndRef} />
 
+            </div>
           )}
+        </div>
 
 
           {/* Chat Input */}
