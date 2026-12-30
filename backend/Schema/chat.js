@@ -8,6 +8,7 @@ const chatschema  = new Schema({
     },
     title:{
         type:String,
+        default: "New Chat"
     },
     chats:[],
     createdat:{

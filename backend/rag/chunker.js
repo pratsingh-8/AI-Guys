@@ -3,41 +3,49 @@ const { RecursiveCharacterTextSplitter } = require(
 );
 
 class chunkText{
-  async chunk(data) {
+  constructor(){
+    let id;
+  }
+  async chunk(data,documentId) {
     console.log("chunking stage.......")
         const splitter = new RecursiveCharacterTextSplitter({
-            chunkSize: 1000,
-            chunkOverlap: 200,
+            chunkSize: 800,
+            chunkOverlap:120,
         });
 
         const chunks = await splitter.splitDocuments(data);
-        const cleanChunks = chunks.map((doc) => {
-                const metadata = {};
-        
-                for (const [key, value] of Object.entries(doc.metadata ?? {})) {
-                    if (
-                        value === null ||
-                        typeof value === "string" ||
-                        typeof value === "number" ||
-                        typeof value === "boolean"
-                    ) {
-                        metadata[key] = value;
-                    } else if (Array.isArray(value)) {
-                        metadata[key] = JSON.stringify(value);
-                    } else {
-                        metadata[key] = JSON.stringify(value);
-                    }
+        const cleanChunks = chunks.map((doc, index) => {
+
+            const metadata = {};
+
+            for (const [key, value] of Object.entries(doc.metadata ?? {})) {
+
+                if (
+                    value === null ||
+                    typeof value === "string" ||
+                    typeof value === "number" ||
+                    typeof value === "boolean"
+                ) {
+                    metadata[key] = value;
+
+                } else {
+                    metadata[key] = JSON.stringify(value);
                 }
-        
-                return {
-                    ...doc,
-                    metadata
-                };
-            });
+            }
 
-            console.log(cleanChunks)
+            return {
+                ...doc,
 
-        return cleanChunks;
+                metadata: {
+                    ...metadata,
+                    documentId,
+                    chunkIndex: index
+                }
+            };
+        });
+
+        // console.log(cleanChunks)
+        return cleanChunks
     }
 }
 module.exports = {chunkText};

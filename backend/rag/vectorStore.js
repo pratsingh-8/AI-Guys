@@ -1,7 +1,10 @@
 const { Chroma } = require(
     "@langchain/community/vectorstores/chroma"
 );
-class vectorstore{
+class storeservices{
+  constructor(){
+    let v1
+  }
   async store(chunks,embeddings) {
     console.log("storing stage......")
     
@@ -16,15 +19,8 @@ class vectorstore{
         }
     );
     console.log("Documents stored successfully!");
-    const result = await vectorStore.similaritySearch(
-      "What do you know about me?",
-      3
-    );
-    // for (const doc of result) {
-    //   console.log(doc)
-    // }
-
+    return vectorStore;
   }
 }
 
-module.exports = {vectorstore}
+module.exports = {storeservices}

@@ -5,31 +5,21 @@ const groq=new Groqai({
     apiKey:process.env.API_KEY
 });
 
-class aibot{
+class child1{
   async llmcall(hist){
-    let n = hist.length;
     try{
         const response = await groq.chat.completions.create({
         model: 'openai/gpt-oss-20b',
-        messages:[
-            {
-                role: "system",
-                content: "You are a helpful AI assistant."
-            },
-            ...hist,
-        ]
+        messages:hist
         });
-        return response.choices[0].message.content
+        const res = response.choices[0].message.content.replaceAll('**','').replaceAll('|','').replaceAll('####','').replaceAll('-','').trim().replaceAll('###','')
+        return res;
     }
     catch(err){
         console.log(err.message)
     }
   }
 }
-class child1 extends aibot{
-  async ragcall(hist){
-    
-  }
-}
+
 
 module.exports = {child1}
